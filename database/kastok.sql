@@ -33,10 +33,14 @@ DROP TABLE IF EXISTS `barang`;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `barang` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `kode` varchar(50) NOT NULL,
   `nama` varchar(100) NOT NULL,
+  `kategori` varchar(100) NOT NULL DEFAULT 'Sembako',
   `harga` int(11) NOT NULL,
   `stok` int(11) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`)
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `kode` (`kode`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -47,8 +51,8 @@ CREATE TABLE `barang` (
 LOCK TABLES `barang` WRITE;
 /*!40000 ALTER TABLE `barang` DISABLE KEYS */;
 INSERT INTO `barang` VALUES
-(1,'Beras 5kg',70000,20),
-(2,'Minyak Goreng 1L',18000,35);
+(1,'01','Beras 5kg','Sembako',70000,20,NULL),
+(2,'02','Minyak Goreng 1L','Sembako',18000,35,NULL);
 /*!40000 ALTER TABLE `barang` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -63,6 +67,7 @@ CREATE TABLE `detail_transaksi` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `transaksi_id` int(11) NOT NULL,
   `barang_id` int(11) NOT NULL,
+  `nama` varchar(100) NOT NULL,
   `jumlah` int(11) NOT NULL,
   `harga` int(11) NOT NULL,
   PRIMARY KEY (`id`),
@@ -96,6 +101,7 @@ CREATE TABLE `pengajuan` (
   `jenis` enum('tambah','kurang') NOT NULL,
   `jumlah` int(11) NOT NULL,
   `alasan` varchar(255) DEFAULT NULL,
+  `evidence` varchar(255) DEFAULT NULL,
   `status` enum('menunggu','disetujui','ditolak') NOT NULL DEFAULT 'menunggu',
   `tanggal` timestamp NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
@@ -103,7 +109,7 @@ CREATE TABLE `pengajuan` (
   KEY `user_id` (`user_id`),
   CONSTRAINT `pengajuan_ibfk_1` FOREIGN KEY (`barang_id`) REFERENCES `barang` (`id`),
   CONSTRAINT `pengajuan_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -113,9 +119,42 @@ CREATE TABLE `pengajuan` (
 LOCK TABLES `pengajuan` WRITE;
 /*!40000 ALTER TABLE `pengajuan` DISABLE KEYS */;
 INSERT INTO `pengajuan` VALUES
-(1,1,3,'tambah',10,'Barang baru datang','menunggu','2026-12-23 09:11:05'),
-(2,2,3,'kurang',2,'Kemasan bocor','menunggu','2026-12-23 09:11:05');
+(1,1,3,'tambah',10,'Barang baru datang',NULL,'menunggu','2026-12-23 09:11:05'),
+(2,2,3,'kurang',2,'Kemasan bocor',NULL,'menunggu','2026-12-23 09:11:05'),
+(3,1,3,'tambah',10,'laku ',NULL,'menunggu','2026-12-23 09:25:43'),
+(4,1,3,'tambah',10,'produk sangat laku',NULL,'menunggu','2026-12-23 09:37:58');
 /*!40000 ALTER TABLE `pengajuan` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `riwayat_stok`
+--
+
+DROP TABLE IF EXISTS `riwayat_stok`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `riwayat_stok` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `barang_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `jumlah` int(11) NOT NULL,
+  `keterangan` varchar(255) DEFAULT NULL,
+  `tanggal` timestamp NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `barang_id` (`barang_id`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `riwayat_stok_ibfk_1` FOREIGN KEY (`barang_id`) REFERENCES `barang` (`id`),
+  CONSTRAINT `riwayat_stok_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `riwayat_stok`
+--
+
+LOCK TABLES `riwayat_stok` WRITE;
+/*!40000 ALTER TABLE `riwayat_stok` DISABLE KEYS */;
+/*!40000 ALTER TABLE `riwayat_stok` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -129,6 +168,8 @@ CREATE TABLE `transaksi` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
   `total` int(11) NOT NULL,
+  `bayar` int(11) NOT NULL,
+  `kembalian` int(11) NOT NULL DEFAULT 0,
   `metode` enum('tunai','qris','transfer') NOT NULL,
   `bukti_bayar` varchar(255) DEFAULT NULL,
   `tanggal` timestamp NULL DEFAULT current_timestamp(),
@@ -187,4 +228,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-23 16:17:13
+-- Dump completed on 2026-12-23 16:40:57

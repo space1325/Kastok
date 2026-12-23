@@ -4,6 +4,8 @@
  */
 package model;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -54,6 +56,32 @@ public class Pengajuan {
         return daftar;
     }
 
+        public static Map<Integer, String> getPilihanBarang() throws SQLException {
+        Map<Integer, String> pilihan = new LinkedHashMap<>();
+        try (Connection conn = JDBC.getConnection();
+             PreparedStatement ps = conn.prepareStatement("SELECT id, nama FROM barang ORDER BY nama");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                pilihan.put(rs.getInt("id"), rs.getString("nama"));
+            }
+        }
+        return pilihan;
+    }
+
+    public static void tambah(int barangId, int userId, String jenis, int jumlah, String alasan)
+            throws SQLException {
+        String sql = "INSERT INTO pengajuan (barang_id, user_id, jenis, jumlah, alasan) VALUES (?, ?, ?, ?, ?)";
+        try (Connection conn = JDBC.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, barangId);
+            ps.setInt(2, userId);
+            ps.setString(3, jenis);
+            ps.setInt(4, jumlah);
+            ps.setString(5, alasan);
+            ps.executeUpdate();
+        }
+    }
+    
     public int getId() { return id; }
     public String getNamaBarang() { return namaBarang; }
     public String getNamaPengaju() { return namaPengaju; }
