@@ -37,7 +37,7 @@ CREATE TABLE `barang` (
   `harga` int(11) NOT NULL,
   `stok` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -46,6 +46,9 @@ CREATE TABLE `barang` (
 
 LOCK TABLES `barang` WRITE;
 /*!40000 ALTER TABLE `barang` DISABLE KEYS */;
+INSERT INTO `barang` VALUES
+(1,'Beras 5kg',70000,20),
+(2,'Minyak Goreng 1L',18000,35);
 /*!40000 ALTER TABLE `barang` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -100,7 +103,7 @@ CREATE TABLE `pengajuan` (
   KEY `user_id` (`user_id`),
   CONSTRAINT `pengajuan_ibfk_1` FOREIGN KEY (`barang_id`) REFERENCES `barang` (`id`),
   CONSTRAINT `pengajuan_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -109,6 +112,9 @@ CREATE TABLE `pengajuan` (
 
 LOCK TABLES `pengajuan` WRITE;
 /*!40000 ALTER TABLE `pengajuan` DISABLE KEYS */;
+INSERT INTO `pengajuan` VALUES
+(1,1,3,'tambah',10,'Barang baru datang','menunggu','2026-12-23 09:11:05'),
+(2,2,3,'kurang',2,'Kemasan bocor','menunggu','2026-12-23 09:11:05');
 /*!40000 ALTER TABLE `pengajuan` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -156,7 +162,7 @@ CREATE TABLE `users` (
   `role` enum('pemilik','kasir','admin_gudang') NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -165,6 +171,10 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
+INSERT INTO `users` VALUES
+(1,'Pemilik Toko','pemilik','19412f55c5fec07a10b4702cd19103f93ac1039b6c7a163c05d3b823f497d4ab','pemilik'),
+(2,'Kasir Satu','kasir','f02b7c1e519e4fa436147f7e1399974f9510aa9c8e0cb8be29151eb540f9d214','kasir'),
+(3,'Admin Gudang','gudang','1a62eac618f519df0f710271f67285afe8bab689f9c7d902157c50a9c90f4f9e','admin_gudang');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -177,4 +187,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-23 16:05:33
+-- Dump completed on 2026-12-23 16:17:13
